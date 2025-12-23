@@ -1,6 +1,9 @@
 # Logs directory
 check-Log/
 
+# Cache file
+email_cache.json
+
 # IDE
 .idea/
 .vscode/

@@ -46,6 +46,9 @@ $CFG = [
     'timeout'        => 15,
     'logs_enabled'   => true,
     'logs_dir'       => __DIR__ . '/check-Log',
+    'cache_enabled'  => true,
+    'cache_file'     => __DIR__ . '/email_cache.json',
+    'cache_expiry'   => 7 * 24 * 60 * 60,  // 7 days in seconds
 ];
 
 // ==================== ERROR LOGGING FUNCTION ====================
@@ -386,6 +389,73 @@ function calculate_confidence($smtpResult, $isCatchAll) {
     return min(100, max(0, $base));
 }
 
+// ==================== CACHE FUNCTIONS ====================
+
+function load_cache() {
+    global $CFG;
+    if (!$CFG['cache_enabled']) return [];
+    
+    $cacheFile = $CFG['cache_file'];
+    if (!file_exists($cacheFile)) return [];
+    
+    $content = @file_get_contents($cacheFile);
+    if (!$content) return [];
+    
+    $cache = json_decode($content, true);
+    return is_array($cache) ? $cache : [];
+}
+
+function save_cache($cache) {
+    global $CFG;
+    if (!$CFG['cache_enabled']) return;
+    
+    @file_put_contents($CFG['cache_file'], json_encode($cache, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+}
+
+function get_from_cache($email) {
+    global $CFG;
+    if (!$CFG['cache_enabled']) return null;
+    
+    $cache = load_cache();
+    $key = strtolower(trim($email));
+    
+    if (isset($cache[$key])) {
+        $entry = $cache[$key];
+        // Check if cache entry is expired
+        if (isset($entry['timestamp']) && (time() - $entry['timestamp']) < $CFG['cache_expiry']) {
+            return $entry;
+        }
+        // Entry expired, remove it
+        unset($cache[$key]);
+        save_cache($cache);
+    }
+    
+    return null;
+}
+
+function add_to_cache($email, $result, $confidence, $isCatchAll) {
+    global $CFG;
+    if (!$CFG['cache_enabled']) return;
+    
+    $cache = load_cache();
+    $key = strtolower(trim($email));
+    
+    $cache[$key] = [
+        'email' => $email,
+        'status' => $result['status'],
+        'smtp_code' => $result['code'],
+        'smtp_response' => $result['smtp_response'] ?? null,
+        'mx_server' => $result['mx_server'],
+        'message' => $result['message'],
+        'is_catch_all' => $isCatchAll,
+        'confidence' => $confidence,
+        'timestamp' => time(),
+        'cached_at' => date('Y-m-d H:i:s')
+    ];
+    
+    save_cache($cache);
+}
+
 // ==================== API HANDLER ====================
 
 $startTime = now_ms();
@@ -406,6 +476,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $email = trim($input['email'] ?? '');
 $checkCatchAll = isset($input['check_catch_all']) ? filter_var($input['check_catch_all'], FILTER_VALIDATE_BOOLEAN) : true;
 $verbose = isset($input['verbose']) ? filter_var($input['verbose'], FILTER_VALIDATE_BOOLEAN) : false;
+$skipCache = isset($input['skip_cache']) ? filter_var($input['skip_cache'], FILTER_VALIDATE_BOOLEAN) : false;
 
 // Validate required parameter
 if ($email === '') {
@@ -418,7 +489,8 @@ if ($email === '') {
             'parameters' => [
                 'email' => '(required) Email address to verify',
                 'check_catch_all' => '(optional, default: true) Check if domain is catch-all',
-                'verbose' => '(optional, default: false) Include SMTP transcript in response'
+                'verbose' => '(optional, default: false) Include SMTP transcript in response',
+                'skip_cache' => '(optional, default: false) Skip cache and force fresh verification'
             ],
             'example' => 'GET /email-check-api.php?email=john@example.com'
         ]
@@ -442,6 +514,32 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 $emailParts = explode('@', $email);
 $domain = $emailParts[1] ?? '';
 
+// ============ CHECK CACHE FIRST ============
+if (!$skipCache) {
+    $cached = get_from_cache($email);
+    if ($cached) {
+        $endTime = now_ms();
+        $response = [
+            'status' => $cached['status'],
+            'email' => $cached['email'],
+            'domain' => $domain,
+            'verification' => [
+                'smtp_code' => $cached['smtp_code'],
+                'smtp_response' => $cached['smtp_response'],
+                'mx_server' => $cached['mx_server'],
+                'message' => $cached['message'],
+                'is_catch_all' => $cached['is_catch_all']
+            ],
+            'confidence' => $cached['confidence'],
+            'verification_time_ms' => $endTime - $startTime,
+            'source' => 'cache',
+            'cached_at' => $cached['cached_at']
+        ];
+        echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+}
+
 // Perform verification
 $transcript = [];
 $smtpResult = verify_email($email, $CFG['timeout'], $transcript);
@@ -461,6 +559,9 @@ $verificationTimeMs = $endTime - $startTime;
 // Log the verification result
 log_verification($email, $smtpResult, $transcript, $isCatchAll, $confidence, $verificationTimeMs);
 
+// ============ SAVE TO CACHE ============
+add_to_cache($email, $smtpResult, $confidence, $isCatchAll);
+
 // Build response
 $response = [
     'status' => $smtpResult['status'],
@@ -474,7 +575,8 @@ $response = [
         'is_catch_all' => $isCatchAll
     ],
     'confidence' => $confidence,
-    'verification_time_ms' => $verificationTimeMs
+    'verification_time_ms' => $verificationTimeMs,
+    'source' => 'fresh'
 ];
 
 // Add transcript if verbose mode
