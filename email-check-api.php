@@ -47,7 +47,7 @@ $CFG = [
     'logs_enabled'   => true,
     'logs_dir'       => __DIR__ . '/check-Log',
     'cache_enabled'  => true,
-    'cache_file'     => __DIR__ . '/email_cache.json',
+    'cache_file'     => __DIR__ . '/email_valid_cache.json',
     'cache_expiry'   => 7 * 24 * 60 * 60,  // 7 days in seconds
 ];
 
@@ -440,17 +440,11 @@ function add_to_cache($email, $result, $confidence, $isCatchAll) {
     $cache = load_cache();
     $key = strtolower(trim($email));
     
+    // Only store essential data to save space
     $cache[$key] = [
-        'email' => $email,
         'status' => $result['status'],
-        'smtp_code' => $result['code'],
-        'smtp_response' => $result['smtp_response'] ?? null,
-        'mx_server' => $result['mx_server'],
-        'message' => $result['message'],
-        'is_catch_all' => $isCatchAll,
         'confidence' => $confidence,
-        'timestamp' => time(),
-        'cached_at' => date('Y-m-d H:i:s')
+        'timestamp' => time()
     ];
     
     save_cache($cache);
@@ -521,19 +515,11 @@ if (!$skipCache) {
         $endTime = now_ms();
         $response = [
             'status' => $cached['status'],
-            'email' => $cached['email'],
+            'email' => $email,
             'domain' => $domain,
-            'verification' => [
-                'smtp_code' => $cached['smtp_code'],
-                'smtp_response' => $cached['smtp_response'],
-                'mx_server' => $cached['mx_server'],
-                'message' => $cached['message'],
-                'is_catch_all' => $cached['is_catch_all']
-            ],
             'confidence' => $cached['confidence'],
             'verification_time_ms' => $endTime - $startTime,
-            'source' => 'cache',
-            'cached_at' => $cached['cached_at']
+            'source' => 'cache'
         ];
         echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         exit;

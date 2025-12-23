@@ -2,7 +2,7 @@
 check-Log/
 
 # Cache file
-email_cache.json
+email_valid_cache.json
 
 # IDE
 .idea/
