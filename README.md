@@ -1,223 +1,403 @@
-# 📧 Email Finder API
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-3.0-blue.svg" alt="Version">
-  <img src="https://img.shields.io/badge/php-%3E%3D7.4-8892BF.svg" alt="PHP Version">
-  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
-  <img src="https://img.shields.io/github/stars/souravkr529/eMail-Finder?style=social" alt="Stars">
-</p>
+# 📧 Email Verification API
 
-<p align="center">
-  <b>Find anyone's email address using their name and domain via SMTP verification</b>
-</p>
+### Real-time SMTP Email Validation Service
+
+[![PHP Version](https://img.shields.io/badge/PHP-7.4%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge)](CONTRIBUTING.md)
+[![GitHub Stars](https://img.shields.io/github/stars/souravkr529/email-validator-php?style=for-the-badge&logo=github)](https://github.com/souravkr529/email-validator-php/stargazers)
+
+**Verify if an email address exists with a single API call using real SMTP verification.**
+
+[Features](#-features) •
+[Installation](#-installation) •
+[Usage](#-usage) •
+[API Reference](#-api-reference) •
+[How It Works](#-how-it-works)
 
 ---
 
-## ⚡ Quick Start
+</div>
 
-```bash
-curl "http://YOUR_SERVER/email-api.php?name=John+Doe&domain=example.com"
-```
+## 🎯 What is Email Verification API?
 
-**Response:**
-```json
-{
-  "status": "ok",
-  "email": "john.doe@example.com",
-  "confidence": 100,
-  "verification_status": "verified"
-}
-```
+Email Verification API is a **lightweight, self-hosted PHP solution** that validates email addresses in real-time by connecting directly to the recipient's mail server using SMTP protocol. Unlike regex-based validation, this API confirms whether the mailbox **actually exists**.
+
+### Why Verify Emails?
+
+| Problem | Impact |
+|---------|--------|
+| 📉 High bounce rates | Damages sender reputation |
+| 💸 Wasted resources | Sending to non-existent addresses |
+| 🚫 Blacklisting | ISPs block your domain |
+| 📊 Bad data quality | Skewed analytics & metrics |
+
+**This API solves all these problems with real-time SMTP verification!**
 
 ---
 
 ## ✨ Features
 
-| Feature | Description |
-|---------|-------------|
-| 🔍 **Smart Pattern Matching** | 60-180+ email patterns tested automatically |
-| ⚡ **Batch SMTP Verification** | 2x faster with batch processing |
-| ✅ **Triple Verification** | 3 checks for 100% confidence |
-| 💾 **Smart Caching** | Instant response for repeated queries |
-| 🛑 **Early Exit** | Stops immediately when valid email found |
-| 🇮🇳 **Indian Name Support** | Handles 2-5 word names perfectly |
+<table>
+<tr>
+<td>
 
----
+### 🔍 Core Features
+- ✅ **Real SMTP Verification** - Connects to actual mail servers
+- ✅ **Single API Call** - One request, instant result
+- ✅ **Catch-All Detection** - Identifies domains that accept all emails
+- ✅ **Confidence Scoring** - 0-100% confidence level
+- ✅ **Detailed Logging** - Full SMTP transcript logs
 
-## 📖 How It Works
+</td>
+<td>
 
-```
-┌─────────────┐     ┌──────────────┐     ┌─────────────────┐
-│  1. Cache   │────▶│  2. Catch-All │────▶│  3. Name Parse  │
-│   Check     │     │   Detection   │     │                 │
-└─────────────┘     └──────────────┘     └─────────────────┘
-                                                  │
-                                                  ▼
-┌─────────────┐     ┌──────────────┐     ┌─────────────────┐
-│  6. Return  │◀────│  5. Triple   │◀────│  4. Batch SMTP  │
-│   & Cache   │     │   Verify     │     │   Verification  │
-└─────────────┘     └──────────────┘     └─────────────────┘
-```
+### ⚡ Performance
+- 🚀 **Fast Response** - 2-5 seconds per check
+- 🔄 **Auto Retry** - Handles temporary failures
+- 🔒 **TLS Support** - Secure SMTP connections
+- 🌐 **MX Fallback** - Tries multiple mail servers
+- 📝 **REST API** - GET & POST support
 
----
-
-## 🚀 API Reference
-
-### Parameters
-
-| Parameter | Required | Description |
-|-----------|----------|-------------|
-| `name` | ✅ Yes | Full name of the person |
-| `domain` | ✅ Yes | Email domain (e.g., example.com) |
-| `verbose` | ❌ No | Set to `1` for detailed response |
-| `skip_cache` | ❌ No | Set to `1` to force fresh search |
-| `timeout` | ❌ No | SMTP timeout in seconds (default: 12) |
-
-### Response Codes
-
-| Status | Confidence | Meaning |
-|--------|------------|---------|
-| `verified` | 100% | Email confirmed (3/3 checks passed) |
-| `verified` | 85% | Likely valid (2/3 checks passed) |
-| `risky` | 70% | Rate limited but likely exists |
-| `risky` | 40% | Catch-all domain detected |
-| `not_found` | - | No valid email found |
+</td>
+</tr>
+</table>
 
 ---
 
 ## 📦 Installation
 
-### Requirements
-- PHP 7.4+
-- Apache/Nginx
-- Port 25 outbound open
+### Prerequisites
 
-### Setup
+- PHP 7.4 or higher
+- PHP Sockets extension enabled
+- Port 25 outbound access (for SMTP)
+
+### Quick Start
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/souravkr529/eMail-Finder.git
+# Clone the repository
+git clone https://github.com/souravkr529/email-validator-php.git
 
-# 2. Navigate to directory
-cd eMail-Finder
+# Navigate to directory
+cd email-validator-php
 
-# 3. Create cache file
-echo "{}" > email_cache.json
+# Start PHP development server
+php -S localhost:8080
 
-# 4. Create log directories
-mkdir -p logs/{failed,timeout,error,ratelimit}
-
-# 5. Set permissions
-chmod 666 email_cache.json
-chmod -R 777 logs/
+# Test the API
+curl "http://localhost:8080/email-check-api.php?email=test@example.com"
 ```
 
----
+### Production Deployment
 
-## 📝 Examples
-
-### Basic Search
 ```bash
-curl "http://server/email-api.php?name=John+Doe&domain=example.com"
+# Apache - Place in web root
+cp email-check-api.php /var/www/html/
+
+# Nginx - Configure PHP-FPM
+# Ensure your server block points to the API file
 ```
 
-### Skip Cache (Fresh Search)
+---
+
+## 🚀 Usage
+
+### Basic Request
+
 ```bash
-curl "http://server/email-api.php?name=John+Doe&domain=example.com&skip_cache=1"
+# GET Request
+curl "https://your-server.com/email-check-api.php?email=john@example.com"
+
+# POST Request
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"email": "john@example.com"}' \
+  "https://your-server.com/email-check-api.php"
 ```
 
-### Verbose Output
-```bash
-curl "http://server/email-api.php?name=John+Doe&domain=example.com&verbose=1"
-```
+### Response Example
 
-### POST Request
-```bash
-curl -X POST -H "Content-Type: application/json" \
-  -d '{"name":"John Doe","domain":"example.com"}' \
-  http://server/email-api.php
-```
-
----
-
-## 📊 Email Patterns
-
-### 2-Word Names (60+ patterns)
-```
-first.last    → john.smith
-flast         → jsmith
-f.last        → j.smith
-firstlast     → johnsmith
-lfirst        → sjohn     (common in India)
-first         → john
-last          → smith
-```
-
-### 3-Word Names (90+ patterns)
-```
-first.mid.last  → john.michael.smith
-fmid            → nmichael
-mid             → michael
-midlast         → michaelsmith
+```json
+{
+    "status": "valid",
+    "email": "john@example.com",
+    "domain": "example.com",
+    "verification": {
+        "smtp_code": "250",
+        "smtp_response": "250 2.1.5 Recipient OK",
+        "mx_server": "mail.example.com",
+        "message": "Mailbox exists",
+        "is_catch_all": false
+    },
+    "confidence": 95,
+    "verification_time_ms": 2345
+}
 ```
 
 ---
 
-## 🔧 Configuration
+## 📖 API Reference
 
-Edit `email-api.php`:
+### Endpoint
 
-```php
-$CFG = [
-    'from_domain'    => 'verify.example.com',
-    'max_retries'    => 2,
-    'jitter_ms'      => [100, 300],
-    'logs_enabled'   => true,
-];
+```
+GET/POST /email-check-api.php
+```
+
+### Request Parameters
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `email` | string | ✅ Yes | - | Email address to verify |
+| `check_catch_all` | boolean | No | `true` | Check if domain is catch-all |
+| `verbose` | boolean | No | `false` | Include SMTP transcript in response |
+
+### Response Status Codes
+
+| Status | SMTP Code | Meaning | Confidence |
+|--------|-----------|---------|------------|
+| `valid` | 250/251 | ✅ Email exists | 95% |
+| `invalid` | 550-554 | ❌ Email doesn't exist | 0% |
+| `risky` | 450-452 | ⚠️ Rate limited, likely exists | 65% |
+| `unknown` | - | ❓ Couldn't verify | 30% |
+
+### Error Response
+
+```json
+{
+    "status": "error",
+    "error": "Missing required parameter: email",
+    "usage": {
+        "method": "GET or POST",
+        "parameters": {
+            "email": "(required) Email address to verify",
+            "check_catch_all": "(optional) Check if domain is catch-all",
+            "verbose": "(optional) Include SMTP transcript"
+        },
+        "example": "GET /email-check-api.php?email=john@example.com"
+    }
+}
 ```
 
 ---
 
-## 📁 File Structure
+## 🔧 How It Works
+
+### SMTP Verification Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant DNS
+    participant MX as Mail Server
+
+    Client->>API: GET /email-check-api.php?email=john@example.com
+    API->>DNS: Query MX records for example.com
+    DNS-->>API: Return MX: mail.example.com
+    
+    API->>MX: Connect to port 25
+    MX-->>API: 220 Ready
+    
+    API->>MX: EHLO verify.example.com
+    MX-->>API: 250 OK
+    
+    API->>MX: STARTTLS
+    MX-->>API: 220 Ready for TLS
+    
+    API->>MX: MAIL FROM:<verify@verify.example.com>
+    MX-->>API: 250 Sender OK
+    
+    API->>MX: RCPT TO:<john@example.com>
+    MX-->>API: 250 Recipient OK ✅
+    
+    API->>MX: QUIT
+    API-->>Client: {"status": "valid", "confidence": 95}
+```
+
+### Verification Process
 
 ```
-eMail-Finder/
-├── email-api.php          # Main API file
-├── email_cache.json       # Cache storage
-├── README.md              # Documentation
-└── logs/
-    ├── failed/            # No email found
-    ├── timeout/           # Processing > 3 min
-    ├── error/             # PHP errors
-    └── ratelimit/         # 450 rate limits
+┌─────────────────────────────────────────────────────────────┐
+│                    EMAIL VERIFICATION FLOW                   │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  ┌──────────┐    ┌───────────┐    ┌──────────────────────┐  │
+│  │  INPUT   │───▶│  VALIDATE │───▶│    DNS MX LOOKUP     │  │
+│  │  Email   │    │  Format   │    │  Get Mail Servers    │  │
+│  └──────────┘    └───────────┘    └──────────────────────┘  │
+│                                              │               │
+│                                              ▼               │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │                 SMTP CONNECTION                       │   │
+│  │  ┌──────┐ ┌──────┐ ┌─────────┐ ┌────────┐ ┌───────┐  │   │
+│  │  │BANNER│▶│ EHLO │▶│STARTTLS │▶│MAIL FROM│▶│RCPT TO│  │   │
+│  │  │ 220  │ │ 250  │ │   220   │ │   250   │ │  ???  │  │   │
+│  │  └──────┘ └──────┘ └─────────┘ └────────┘ └───────┘  │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                              │               │
+│                                              ▼               │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │                RESPONSE ANALYSIS                      │   │
+│  │                                                       │   │
+│  │   250/251  ──────▶  ✅ VALID (Email Exists)          │   │
+│  │   550-554  ──────▶  ❌ INVALID (Not Found)           │   │
+│  │   450-452  ──────▶  ⚠️ RISKY (Rate Limited)          │   │
+│  │   Other    ──────▶  ❓ UNKNOWN                       │   │
+│  │                                                       │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                              │               │
+│                                              ▼               │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │               CATCH-ALL DETECTION                     │   │
+│  │                                                       │   │
+│  │   If VALID, test random email to detect catch-all    │   │
+│  │   domains that accept ALL emails                     │   │
+│  │                                                       │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                              │               │
+│                                              ▼               │
+│  ┌───────────────────┐    ┌─────────────────────────────┐   │
+│  │   RETURN RESULT   │    │         LOG RESULT          │   │
+│  │   to Client       │    │    check-Log/verification/  │   │
+│  └───────────────────┘    └─────────────────────────────┘   │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### SMTP Response Codes Explained
+
+| Code | Category | Description |
+|------|----------|-------------|
+| **2xx** | Success | Command completed successfully |
+| **250** | OK | Requested action completed |
+| **251** | Forward | User not local, message will be forwarded |
+| **4xx** | Temporary | Try again later |
+| **450** | Busy | Mailbox unavailable (try later) |
+| **451** | Error | Local error in processing |
+| **452** | Full | Insufficient storage |
+| **5xx** | Permanent | Command failed permanently |
+| **550** | Not Found | Mailbox doesn't exist |
+| **551** | Not Local | User not local |
+| **552** | Storage | Exceeded storage allocation |
+| **553** | Invalid | Mailbox name not allowed |
+| **554** | Failed | Transaction failed |
+
+---
+
+## 📁 Project Structure
+
+```
+📦 email-validator-php/
+├── 📄 email-check-api.php    # Main API file
+├── 📂 check-Log/             # Log directory
+│   ├── 📂 verification/      # Successful verifications
+│   │   └── 📄 timestamp_email.json
+│   └── 📂 error/             # Error logs
+│       └── 📄 timestamp_type.json
+├── 📄 README.md              # This file
+├── 📄 LICENSE                # MIT License
+├── 📄 CONTRIBUTING.md        # Contribution guidelines
+├── 📄 SECURITY.md            # Security policy
+└── 📄 .gitignore             # Git ignore rules
 ```
 
 ---
 
-## ⚠️ Rate Limiting
+## 📊 Logging
 
-If you see `450` errors:
+All verification results are stored in the `check-Log/` directory:
 
-1. **Restart Server** - Get new IP
-2. **Wait** - Greylisting clears in few hours
-3. **IP Rotation** - Use AWS Lambda for automatic rotation
+### Log File Structure
+
+```json
+{
+    "log_type": "VERIFICATION",
+    "timestamp": "2025-12-23 12:00:00",
+    "email": "user@example.com",
+    "domain": "example.com",
+    "result": {
+        "status": "valid",
+        "smtp_code": "250",
+        "smtp_response": "250 2.1.5 Recipient OK",
+        "mx_server": "mail.example.com",
+        "message": "Mailbox exists"
+    },
+    "is_catch_all": false,
+    "confidence": 95,
+    "verification_time_ms": 2345,
+    "transcript": [
+        {"step": "begin", "email": "user@example.com"},
+        {"step": "mx_lookup", "mx_servers": ["mail.example.com"]},
+        {"step": "connect", "mx": "mail.example.com"},
+        {"step": "banner", "response": "220 Ready"},
+        {"step": "ehlo", "response": "250 OK"},
+        {"step": "mail_from", "response": "250 Sender OK"},
+        {"step": "rcpt_to", "response": "250 Recipient OK"},
+        {"step": "result", "status": "valid"}
+    ],
+    "client_ip": "192.168.1.1"
+}
+```
 
 ---
 
-## 📈 Performance
+## 🔒 Security Considerations
 
-| Metric | Value |
-|--------|-------|
-| Batch Size | 2 emails/connection |
-| Speed Improvement | 2-3x faster |
-| Triple Verify Time | ~3 seconds |
-| Cache Response | Instant |
+### Best Practices
+
+1. **Rate Limiting** - Implement rate limiting to prevent abuse
+2. **API Keys** - Add authentication for production use
+3. **IP Whitelisting** - Restrict access to trusted IPs
+4. **HTTPS** - Always use SSL/TLS in production
+5. **Log Rotation** - Implement log cleanup to prevent disk overflow
+
+### Example: Rate Limiting with Nginx
+
+```nginx
+limit_req_zone $binary_remote_addr zone=email_api:10m rate=10r/m;
+
+location /email-check-api.php {
+    limit_req zone=email_api burst=5 nodelay;
+    # ... rest of config
+}
+```
+
+---
+
+## ⚠️ Limitations
+
+| Limitation | Description |
+|------------|-------------|
+| **Port 25 Block** | Some hosting providers block outbound port 25 |
+| **Rate Limiting** | Mail servers may rate-limit verification requests |
+| **Catch-All Domains** | Cannot verify specific mailbox on catch-all domains |
+| **Greylisting** | Some servers temporarily reject first connection |
+| **Firewalls** | Corporate firewalls may block SMTP connections |
+
+### Solutions
+
+- Use a VPS or dedicated server with port 25 access
+- Implement exponential backoff for rate limiting
+- Flag catch-all domains for manual review
+- Add retry logic for greylisted servers
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
+### Quick Contribution Guide
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ---
 
@@ -227,12 +407,25 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## ⭐ Star History
+## 🙏 Acknowledgments
 
-If you find this project useful, please consider giving it a ⭐!
+- SMTP protocol specification ([RFC 5321](https://tools.ietf.org/html/rfc5321))
+- Email address specification ([RFC 5322](https://tools.ietf.org/html/rfc5322))
 
 ---
 
-<p align="center">
-  Made with ❤️ by <a href="https://github.com/souravkr529">Sourav Kumar</a>
-</p>
+## 📞 Support
+
+- 🐛 [Report Bug](https://github.com/souravkr529/eMail-Finder/issues)
+- 💡 [Request Feature](https://github.com/souravkr529/eMail-Finder/issues)
+- ⭐ [Star this repo](https://github.com/souravkr529/eMail-Finder) if you find it useful!
+
+---
+
+<div align="center">
+
+**Made with ❤️ by [Sourav Kumar](https://github.com/souravkr529)**
+
+If this project helped you, consider giving it a ⭐!
+
+</div>
